@@ -1,0 +1,21 @@
+#include <fcntl.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+#include <string.h>
+
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxo/amxo.h>
+#include <amxb/amxb.h>
+
+#include <libswu.h>
+
+int swu_gen_sw_versions(UNUSED const char* file) {
+    return 0;
+}

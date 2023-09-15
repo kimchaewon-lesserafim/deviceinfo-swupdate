@@ -1,0 +1,44 @@
+object DeviceInfo {
+    string SoftwareVersion {
+            on action validate call check_maximum 64;
+    }
+    string HardwareVersion {
+            on action validate call check_maximum 64;
+    }
+    string Manufacturer {
+            on action validate call check_maximum 64;
+    }
+    string ModelName {
+            on action validate call check_maximum 64;
+    }
+    object FirmwareImage[] {
+        counted with FirmwareImageNumberOfEntries;
+        %unique %key %persistent string Alias {
+            on action validate call check_maximum_length 64;
+        } 
+        string Name {
+            on action validate call check_maximum_length 64;
+        }
+        string Version {
+            on action validate call check_maximum_length 64;
+        }
+        string Status{
+            on action validate call check_enum ["", "NoImage", "Active", "Downloading", "Validating", "Available", "DownloadFailed", "ValidationFailed", "InstallationFailed", "ActivationFailed"];
+        }
+    }
+}
+
+%populate {
+    object DeviceInfo {
+        parameter SoftwareVersion = "1.0.0";
+        parameter HardwareVersion = "brcmbca/wnc-rwsb-g107";
+        parameter Manufacturer = "brcm";
+        parameter ModelName = "FAST5670E";
+        object FirmwareImage {
+            instance add(1, "active") {
+            }
+            instance add(2, "inactive") {
+            }
+        }
+    }
+}

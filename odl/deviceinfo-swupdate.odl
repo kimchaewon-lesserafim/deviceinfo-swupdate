@@ -1,0 +1,41 @@
+%config {
+    name = "deviceinfo-swupdate";
+    import-dbg = false;
+
+    deviceinfo = "DeviceInfo.";
+    swversions = "/tmp/sw-versions";
+    hwrevision = "/tmp/hwrevision";
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+
+    trace-zones = {
+        "dinfo-swu" = 200
+    };
+
+    // Application specific settings
+    // persistent storage location
+    storage-type = "odl";
+    storage-path = "${rw_data_path}/${name}";
+    odl = {
+        directory = "${storage-path}/odl",
+        load-dm-events = true
+    };
+}
+
+requires "${deviceinfo}";
+
+#include "mod_sahtrace.odl";
+import "${name}.so" as "${name}";
+
+%define {
+    entry-point "${name}".deviceinfo_swupdate_main;
+}
+
+%populate {
+    // Uncomment one of the lines below to print or syslog event information
+    // on event "*" call print_event;
+    // on event "*" call syslog_event;
+}

@@ -1,0 +1,17 @@
+%config {
+    name = "deviceinfo-swupdate";
+    import-dbg = false;
+
+    deviceinfo = "DeviceInfo.";
+    swversions = "/tmp/sw-versions";
+    hwrevision = "/tmp/hwrevision";
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+
+    trace-zones = {
+        "dinfo-swu" = 200
+    };
+}
