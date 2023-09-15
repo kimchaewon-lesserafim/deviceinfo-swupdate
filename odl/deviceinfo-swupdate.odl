@@ -25,7 +25,7 @@
     };
 }
 
-requires "${deviceinfo}";
+requires "DeviceInfo.";
 
 #include "mod_sahtrace.odl";
 import "${name}.so" as "${name}";
