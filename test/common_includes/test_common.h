@@ -1,3 +1,13 @@
+/****************************************************************************
+**
+** Copyright (c)  2023 SoftAtHome
+**
+** The information and source code contained herein is the exclusive
+** property of SoftAtHome and may not be disclosed, examined, or
+** reproduced in whole or in part without explicit written authorization
+** of the copyright owner.
+**
+****************************************************************************/
 #ifndef __TEST_COMMON_H__
 #define __TEST_COMMON_H__
 
