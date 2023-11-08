@@ -22,16 +22,6 @@ static deviceinfo_swupdate_app_t app;
 static amxb_bus_ctx_t* deviceinfo_ctx = NULL;
 static amxp_timer_t* timer_retry_start = NULL;
 
-static void set_busctx(amxo_parser_t* parser) {
-    amxc_llist_for_each(it, parser->connections) {
-        amxo_connection_t* con = amxc_container_of(it, amxo_connection_t, it);
-        if(con->type == AMXO_BUS) {
-            app.bus_ctx = (amxb_bus_ctx_t*) con->priv;
-        }
-    }
-    return;
-}
-
 static void continue_initialization(UNUSED amxp_timer_t* timer, UNUSED void* data) {
     SAH_TRACEZ_IN(ME);
     int ret_value = -1;
@@ -80,7 +70,6 @@ static void deviceinfo_swupdate_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     app.dm = dm;
     app.parser = parser;
-    set_busctx(parser);
 
     deviceinfo_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "deviceinfo"));
     hwrevision_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "hwrevision"));
@@ -116,10 +105,6 @@ amxd_dm_t* get_dm(void) {
 
 amxo_parser_t* get_parser(void) {
     return app.parser;
-}
-
-amxb_bus_ctx_t* get_busctx(void) {
-    return app.bus_ctx;
 }
 
 amxc_var_t* get_config(void) {

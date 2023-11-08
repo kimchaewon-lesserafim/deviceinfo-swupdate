@@ -34,7 +34,6 @@ extern "C" {
 typedef struct _deviceinfo_swupdate_t {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
-    amxb_bus_ctx_t* bus_ctx;                        // bus context
 } deviceinfo_swupdate_app_t;
 
 int _deviceinfo_swupdate_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
