@@ -1,7 +1,8 @@
 variables:
-  BUILD_DEPS: libamxc libamxp libamxd libamxo libamxm
-  TEST_DEPS: libamxj
-  BUILD_TARGET: my-new-component
+  PC_PACKAGE_DEPS: libamxc libamxp libamxd libamxo libamxm libamxb sah-lib-sahtrace-dev
+  PC_DOC_CHECK: "on"
+  PC_RUN_TEST: "on"
+  BUILD_TARGET: deviceinfo-swupdate
 
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
