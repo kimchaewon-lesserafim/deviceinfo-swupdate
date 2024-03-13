@@ -1,28 +1,29 @@
 #!/bin/sh
-ulimit -c ${ULIMIT_CONFIGURATION:-0}
+
+source /usr/lib/amx/scripts/amx_init_functions.sh
+
 name="deviceinfo-swupdate"
 
 case $1 in
-    start|boot)
-        $name -D
+    boot)
+        process_boot ${name} -D
         ;;
-    stop|shutdown)
-        if [ -f /var/run/${name}.pid ]; then
-            kill `cat /var/run/${name}.pid`
-        else
-            killall ${name}
-        fi
+    start)
+        process_start ${name} -D
         ;;
-    debuginfo)
+    stop)
+        process_stop ${name}
+        ;;
+    shutdown)
+        process_shutdown ${name}
         ;;
     restart)
         $0 stop
         $0 start
         ;;
-    log)
-        echo "TODO log deviceinfo-swupdate plugin"
+    debuginfo)
         ;;
     *)
-        echo "Usage : $0 [start|boot|stop|debuginfo|log]"
+        echo "Usage : $0 [start|boot|stop|shutdown|restart]"
         ;;
 esac
