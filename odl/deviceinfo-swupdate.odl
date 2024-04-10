@@ -1,3 +1,5 @@
+#include "global_amxb_timeouts.odl";
+
 %config {
     name = "deviceinfo-swupdate";
     import-dbg = false;
