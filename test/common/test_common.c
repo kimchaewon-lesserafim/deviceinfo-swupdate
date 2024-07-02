@@ -77,7 +77,6 @@
 #include <amxo/amxo.h>
 
 #include "test_common.h"
-#include <libswu.h>
 
 static struct event_base* base = NULL;
 static int timeout = 0;

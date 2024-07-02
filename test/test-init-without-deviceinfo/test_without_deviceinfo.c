@@ -70,7 +70,6 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
-#include <libswu.h>
 
 #include "test_without_deviceinfo.h"
 #include "dummy_backend.h"
@@ -93,7 +92,6 @@ static void delete_file(const char* file_path) {
 int test_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
-    delete_file("/tmp/sw-versions");
     delete_file("/tmp/hwrevision");
 
     amxc_string_init(&string, 0);
@@ -141,6 +139,5 @@ int test_teardown(UNUSED void** state) {
 }
 
 void test_functions(UNUSED void** state) {
-    assert_int_not_equal(access("/tmp/sw-versions", F_OK), 0);
     assert_int_not_equal(access("/tmp/hwrevision", F_OK), 0);
 }

@@ -64,7 +64,6 @@
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
-#include <libswu.h>
 
 #define ME "dinfo-swu"
 
@@ -73,50 +72,6 @@ static bool subscribed = false;
 static amxb_bus_ctx_t* deviceinfo_ctx = NULL;
 static amxc_string_t* deviceinfo_path = NULL;
 static amxc_string_t* hwrevision_path = NULL;
-static amxc_string_t* swversions_path = NULL;
-static amxc_string_t* swversions_file_content = NULL;
-static bool sw_versions_created_with_swu = false;
-
-/**
-   @brief
-   Read the information from the file and save to a string.
-
-   @param[in] fname file name.
-   @param[out] string string containing the information of the file appended.
- */
-static void read_from_file(const char* fname, amxc_string_t* string) {
-    SAH_TRACEZ_IN(ME);
-    FILE* p_file = NULL;
-    cstring_t buffer = NULL;
-    long length = 0;
-    size_t bytes_read = 0;
-
-    when_str_empty_trace(fname, exit, ERROR, "Filename is empty.");
-    when_null_trace(string, exit, ERROR, "String is NULL.");
-    amxc_string_reset(string);
-
-    p_file = fopen(fname, "rb");
-    when_null(p_file, exit);
-
-    fseek(p_file, 0, SEEK_END);
-    length = ftell(p_file);
-    fseek(p_file, 0, SEEK_SET);
-    buffer = calloc(1, length + 1);
-    when_null_trace(buffer, exit, ERROR, "Could not allocate memory to the buffer");
-    bytes_read = fread(buffer, 1, length, p_file);
-
-    if(bytes_read <= 0) {
-        free(buffer);
-        goto exit;
-    }
-    amxc_string_push_buffer(string, buffer, length + 1);
-
-exit:
-    if(p_file != NULL) {
-        fclose(p_file);
-    }
-    SAH_TRACEZ_OUT(ME);
-}
 
 static int get_base_path(const cstring_t swversions_path_str, amxc_string_t* base_path) {
     int status = -1;
@@ -191,90 +146,11 @@ exit:
     return status;
 }
 
-static int generate_sw_versions_file(const cstring_t swversion) {
-    int rv = 0;
-    int status = -1;
-    FILE* file = NULL;
-    amxc_string_t* tmp_file_path = NULL;
-    amxc_string_t* new_swversions_file_content = NULL;
-    const cstring_t swversions_path_str = NULL;
-
-    amxc_string_new(&new_swversions_file_content, 0);
-    amxc_string_new(&tmp_file_path, 0);
-
-    swversions_path_str = amxc_string_get(swversions_path, 0);
-    if(str_empty(swversions_path_str)) {
-        swversions_path_str = DEFAULT_PATH_SW_VERSIONS;
-    }
-
-    get_base_path(swversions_path_str, tmp_file_path);
-    amxc_string_appendf(tmp_file_path, "%s", TMP_PATH_SW_VERSIONS);
-
-    //Delete tmp-sw-versions file
-    if(access(amxc_string_get(tmp_file_path, 0), F_OK) == 0) {
-        remove(amxc_string_get(tmp_file_path, 0));
-    }
-
-    // Check old sw-versions file to check if it's needed to run libswu function again
-    read_from_file(swversions_path_str, new_swversions_file_content);
-    if(!sw_versions_created_with_swu || \
-       (strcmp(amxc_string_get(swversions_file_content, 0), amxc_string_get(new_swversions_file_content, 0)) != 0)) {
-
-        //Run libswu
-        rv = swu_gen_sw_versions(amxc_string_get(tmp_file_path, 0));
-        read_from_file(amxc_string_get(tmp_file_path, 0), new_swversions_file_content);
-        if((rv < 0) || str_empty(amxc_string_get(new_swversions_file_content, 0))) {
-            SAH_TRACEZ_ERROR(ME, "Can't generate file sw-versions using the libswu");
-            if(access(amxc_string_get(tmp_file_path, 0), F_OK) == 0) {
-                remove(amxc_string_get(tmp_file_path, 0));
-            }
-            sw_versions_created_with_swu = false;
-        } else {
-            amxc_string_copy(swversions_file_content, new_swversions_file_content);
-            sw_versions_created_with_swu = true;
-        }
-
-        //If the file doesn't exist, create a file with default content
-        if(access(amxc_string_get(tmp_file_path, 0), F_OK) != 0) {
-            file = fopen(amxc_string_get(tmp_file_path, 0), "w");
-            when_null_trace(file, exit, ERROR, "Failed to create file %s", amxc_string_get(tmp_file_path, 0));
-            if(str_empty(swversion)) {
-                fprintf(file, DEFAULT_SW_VERSIONS);
-            } else {
-                fprintf(file, "nominal %s", swversion);
-            }
-            fclose(file);
-        }
-
-        //Delete current sw-versions file, if it exists
-        if(access(swversions_path_str, F_OK) == 0) {
-            remove(swversions_path_str);
-        }
-
-        //Rename the tmp file to "create" the sw-versions file atomically.
-        when_false_trace(access(amxc_string_get(tmp_file_path, 0), F_OK) == 0, exit, ERROR, "File %s could not be created.", amxc_string_get(tmp_file_path, 0));
-        rv = rename(amxc_string_get(tmp_file_path, 0), swversions_path_str);
-        when_failed_trace(rv, exit, ERROR, "Failed to rename file and create the %s", swversions_path_str);
-        when_false_trace(access(swversions_path_str, F_OK) == 0, exit, ERROR, "File %s could not be created.", swversions_path_str);
-        remove(amxc_string_get(tmp_file_path, 0));
-    }
-
-    status = 0;
-exit:
-    if(access(amxc_string_get(tmp_file_path, 0), F_OK) == 0) {
-        remove(amxc_string_get(tmp_file_path, 0));
-    }
-    amxc_string_delete(&new_swversions_file_content);
-    amxc_string_delete(&tmp_file_path);
-    return status;
-}
-
 int version_files_manual_create(void) {
     int rv = 0;
     int status = 0;
     const cstring_t modelname = NULL;
     const cstring_t hwrevision = NULL;
-    const cstring_t swversion = NULL;
     const amxc_var_t* deviceinfo_var = NULL;
     amxc_var_t bus_var;
 
@@ -284,7 +160,6 @@ int version_files_manual_create(void) {
         amxb_get(deviceinfo_ctx, amxc_string_get(deviceinfo_path, 0), 0, &bus_var, 1);
         deviceinfo_var = GETP_ARG(&bus_var, "0.0.");
         if(deviceinfo_var != NULL) {
-            swversion = GET_CHAR(deviceinfo_var, "SoftwareVersion");
             modelname = GET_CHAR(deviceinfo_var, "ModelName");
         }
     }
@@ -292,12 +167,6 @@ int version_files_manual_create(void) {
     rv = generate_hw_revision_file(modelname, hwrevision);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to generate the hwrevision file");
-        status = -1;
-    }
-
-    rv = generate_sw_versions_file(swversion);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to generate the sw-versions file");
         status = -1;
     }
 
@@ -334,12 +203,6 @@ static void initialize_variables(void) {
     if(hwrevision_path == NULL) {
         amxc_string_new(&hwrevision_path, 0);
     }
-    if(swversions_path == NULL) {
-        amxc_string_new(&swversions_path, 0);
-    }
-    if(swversions_file_content == NULL) {
-        amxc_string_new(&swversions_file_content, 0);
-    }
 }
 
 void version_files_clean(void) {
@@ -349,12 +212,8 @@ void version_files_clean(void) {
                      NULL);
     amxc_string_delete(&deviceinfo_path);
     amxc_string_delete(&hwrevision_path);
-    amxc_string_delete(&swversions_path);
-    amxc_string_delete(&swversions_file_content);
     deviceinfo_path = NULL;
     hwrevision_path = NULL;
-    swversions_path = NULL;
-    swversions_file_content = NULL;
 }
 
 static int subscribe_to_deviceinfo_parameters(const cstring_t p_deviceinfo_path) {
@@ -384,17 +243,13 @@ exit:
 }
 
 int version_files_create(const cstring_t p_deviceinfo_path,
-                         const cstring_t p_hwrevision_path,
-                         const cstring_t p_swversions_path) {
+                         const cstring_t p_hwrevision_path) {
     int status = -1;
 
     initialize_variables();
 
     if(p_hwrevision_path != NULL) {
         amxc_string_setf(hwrevision_path, "%s", p_hwrevision_path);
-    }
-    if(p_swversions_path != NULL) {
-        amxc_string_setf(swversions_path, "%s", p_swversions_path);
     }
 
     if(!subscribed) {

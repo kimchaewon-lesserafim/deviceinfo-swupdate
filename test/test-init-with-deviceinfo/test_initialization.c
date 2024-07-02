@@ -70,7 +70,6 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
-#include <libswu.h>
 
 #include "test_initialization.h"
 #include "dummy_backend.h"
@@ -94,7 +93,6 @@ static void delete_file(const char* file_path) {
 int test_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
-    delete_file("/tmp/sw-versions");
     delete_file("/tmp/hwrevision");
 
     amxc_string_init(&string, 0);
@@ -143,21 +141,17 @@ int test_teardown(UNUSED void** state) {
 }
 
 void test_functions(UNUSED void** state) {
-    assert_int_equal(access("/tmp/sw-versions", F_OK), 0);
     assert_int_equal(access("/tmp/hwrevision", F_OK), 0);
 
     set_deviceinfo_parameters(&dm, NULL, "MODELTEST");
 
     assert_true(assert_file_content_equals("/tmp/hwrevision", "MODELTEST 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal 1.0.0"));
 
     set_deviceinfo_parameters(&dm, "99.69.99", NULL);
 
     assert_true(assert_file_content_equals("/tmp/hwrevision", "MODELTEST 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal 99.69.99"));
 
     set_deviceinfo_parameters(&dm, "", "");
 
     assert_true(assert_file_content_equals("/tmp/hwrevision", "myboard 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal master"));
 }

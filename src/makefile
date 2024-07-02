@@ -35,7 +35,7 @@ else
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
-           -lamxc -lamxp -lamxd -lamxo -lsahtrace -lamxm -lamxb -lsahtrace -lswu
+           -lamxc -lamxp -lamxd -lamxo -lsahtrace -lamxm -lamxb -lsahtrace
 
 # targets
 all: $(TARGET_SO)

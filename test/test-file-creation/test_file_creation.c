@@ -70,7 +70,6 @@
 #include <amxb/amxb_register.h>
 #include <amxb/amxb_connect.h>
 #include <amxo/amxo.h>
-#include <libswu.h>
 
 #include "test_file_creation.h"
 #include "dummy_backend.h"
@@ -91,11 +90,11 @@ static void delete_file(const char* file_path) {
     }
 }
 
-static int create_sw_version(const char* deviceinfo_path, const char* hwrevision_path, const char* swversion_path) {
+static int create_sw_version(const char* deviceinfo_path, const char* hwrevision_path) {
     int rv = 0;
 
     handle_events();
-    rv = version_files_create(deviceinfo_path, hwrevision_path, swversion_path);
+    rv = version_files_create(deviceinfo_path, hwrevision_path);
     handle_events();
 
     return rv;
@@ -148,36 +147,28 @@ int test_teardown(UNUSED void** state) {
 }
 
 void test_functions(UNUSED void** state) {
-    delete_file("/tmp/sw-versions");
     delete_file("/tmp/hwrevision");
-    assert_int_not_equal(create_sw_version(NULL, NULL, NULL), 0);
-    assert_int_not_equal(access("/tmp/sw-versions", F_OK), 0);
+    assert_int_not_equal(create_sw_version(NULL, NULL), 0);
     assert_int_not_equal(access("/tmp/hwrevision", F_OK), 0);
 
-    assert_int_equal(create_sw_version("DeviceInfo.", NULL, NULL), 0);
+    assert_int_equal(create_sw_version("DeviceInfo.", NULL), 0);
     assert_true(assert_file_content_equals("/tmp/hwrevision", "FAST5670E 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal 1.0.0"));
 
     set_deviceinfo_parameters(&dm, NULL, "MODELTEST");
 
     assert_true(assert_file_content_equals("/tmp/hwrevision", "MODELTEST 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal 1.0.0"));
 
     set_deviceinfo_parameters(&dm, "99.69.99", NULL);
 
     assert_true(assert_file_content_equals("/tmp/hwrevision", "MODELTEST 1.0"));
-    assert_true(assert_file_content_equals("/tmp/sw-versions", "nominal 99.69.99"));
 
-    delete_file("sw-versions");
     delete_file("hwrevision");
 
-    assert_int_equal(create_sw_version("DeviceInfo.", "hwrevision", "sw-versions"), 0);
+    assert_int_equal(create_sw_version("DeviceInfo.", "hwrevision"), 0);
 
     assert_true(assert_file_content_equals("hwrevision", "MODELTEST 1.0"));
-    assert_true(assert_file_content_equals("sw-versions", "nominal 99.69.99"));
 
     set_deviceinfo_parameters(&dm, "", "");
 
     assert_true(assert_file_content_equals("hwrevision", "myboard 1.0"));
-    assert_true(assert_file_content_equals("sw-versions", "nominal master"));
 }

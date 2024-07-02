@@ -64,15 +64,12 @@ extern "C"
 #define DEFAULT_HWREVISION "1.0"
 #define DEFAULT_SW_VERSIONS "nominal master"
 
-#define DEFAULT_PATH_SW_VERSIONS "/tmp/sw-versions"
 #define DEFAULT_PATH_HW_REVISION "/tmp/hwrevision"
 
-#define TMP_PATH_SW_VERSIONS "tmp-sw-versions"
 #define TMP_PATH_HW_REVISION "tmp-hwrevision"
 
 int version_files_create(const cstring_t p_deviceinfo_path,
-                         const cstring_t p_hwrevision_path,
-                         const cstring_t p_swversions_path);
+                         const cstring_t p_hwrevision_path);
 void version_files_clean(void);
 int version_files_manual_create(void);
 

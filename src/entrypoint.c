@@ -70,7 +70,6 @@ static void continue_initialization(UNUSED amxp_timer_t* timer, UNUSED void* dat
     int ret_value = -1;
     const char* deviceinfo_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "deviceinfo"));
     const char* hwrevision_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "hwrevision"));
-    const char* swversions_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "swversions"));
 
     deviceinfo_ctx = amxb_be_who_has(deviceinfo_path);
     //Sometimes it hangs (5% of the times when booting up), even with a signal from amxb. This is a workaround and must be removed in the future.
@@ -84,7 +83,7 @@ static void continue_initialization(UNUSED amxp_timer_t* timer, UNUSED void* dat
     }
     when_null_trace(deviceinfo_ctx, exit, ERROR, "No DeviceInfo bus context found. The plugin will stop.");
 
-    version_files_create(deviceinfo_path, hwrevision_path, swversions_path);
+    version_files_create(deviceinfo_path, hwrevision_path);
 exit:
     amxp_timer_delete(&timer_retry_start);
 rearm:
@@ -106,7 +105,6 @@ static void deviceinfo_swupdate_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     int ret_value = -1;
     const char* deviceinfo_path = NULL;
     const char* hwrevision_path = NULL;
-    const char* swversions_path = NULL;
     amxc_string_t exp;
 
     amxc_string_init(&exp, 0);
@@ -116,7 +114,6 @@ static void deviceinfo_swupdate_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     deviceinfo_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "deviceinfo"));
     hwrevision_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "hwrevision"));
-    swversions_path = amxc_var_constcast(cstring_t, amxo_parser_get_config(app.parser, "swversions"));
 
     deviceinfo_ctx = amxb_be_who_has(deviceinfo_path);
     if(deviceinfo_ctx == NULL) {
@@ -129,7 +126,7 @@ static void deviceinfo_swupdate_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         goto exit;
     }
 
-    version_files_create(deviceinfo_path, hwrevision_path, swversions_path);
+    version_files_create(deviceinfo_path, hwrevision_path);
 exit:
     amxc_string_clean(&exp);
     SAH_TRACEZ_OUT(ME);

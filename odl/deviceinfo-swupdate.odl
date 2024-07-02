@@ -5,7 +5,6 @@
     import-dbg = false;
 
     deviceinfo = "DeviceInfo.";
-    swversions = "/tmp/sw-versions";
     hwrevision = "/tmp/hwrevision";
 
     sahtrace = {
